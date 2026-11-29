@@ -74,3 +74,5 @@ Our group is investigating whether candy sold in a country (with parameters like
 └── notebooks/
 │   └── 01_create_write_candy_happiness_rdds.ipynb
 ```
+
+01_create_write_candy_happiness_rdds.ipynb file creates two RDDs containing candy products and average happiness scores by country and saves them to the google cloud. The RDDs are made by filtering out candy products, and country names between the two datasets Open Food Facts and World Happiness Report.
