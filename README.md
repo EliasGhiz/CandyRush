@@ -76,3 +76,16 @@ Our group is investigating whether candy sold in a country (with parameters like
 ```
 
 01_create_write_candy_happiness_rdds.ipynb file creates two RDDs containing candy products and average happiness scores by country and saves them to the google cloud. The RDDs are made by filtering out candy products, and country names between the two datasets Open Food Facts and World Happiness Report.
+
+### Order To Run 
+
+In terminal run:
+```text
+git clone https://github.com/EliasGhiz/CandyRush.git
+cd CandyRush
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+Then run 01_create_write_candy_happiness_rdds.ipynb from top to bottom in Databricks
+
