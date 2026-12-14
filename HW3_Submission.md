@@ -91,7 +91,7 @@ We ran every notebook on our team's dedicated (non-serverless) cluster, **Candy_
 - **Notebook:** `02_eda_sugar_vs_happiness.ipynb`
 - **Method:** Drop products without a valid sugar value, look up each country's happiness with a broadcast variable, average sugar per country with `aggregateByKey` (countries with at least 30 products), get the Pearson and Spearman correlations with `pyspark.mllib.stat.Statistics.corr`, compare happiness quartiles, and plot a scatter plot and a bar chart.
 
-**Screenshots:** [TODO: insert the "Do happier countries sell sweeter candy?" scatter plot (cell 17) and the "Average candy sugar by happiness quartile" bar chart (cell 18)]
+**Screenshots:** ![alt text](image-2.png)![alt text](image-3.png)
 
 **Data coverage:** Of 357,044 candy rows, 311,863 (87.3%) had a valid sugar value; 45,181 (12.7%) were dropped for missing or invalid sugar. After keeping only countries with at least 30 candy products and a happiness score, **98 countries** remained.
 
@@ -168,11 +168,19 @@ The country chart shows more difference between countries than between tiers. It
 - **Notebook:** `04_eda_ingredients_by_happiness_tier.ipynb`
 - **Method:** Rank countries with at least 30 candy products into happiness quartiles (`sortBy` and `zipWithIndex`, the RDD version of `ntile(4)`). Split each product's ingredient tags and remove duplicates. For each country, find the share of its products that contain each ingredient, then average those shares within each tier so every country counts the same. The difference is the happiest tier's share minus the least happy tier's share, in percentage points. Ingredients under 2% in both tiers are left out.
 
-**Screenshots:** [TODO]
+**Screenshots:** ![alt text](image_04.png)
 
-**Results:** [TODO]
+**Results:** Aspects that are more common in the happiest tier (about +7 to +11 points): natural flavouring (~11), fruit (~11), water (~9), monosaccharide (~9), minerals, glucose, starch, syrup, vegetable (~7 each), and cocoa butter (~7).
 
-**Narrative:** [TODO]
+Aspects and inclusions that are most common in the least happy tier (about −3 to −5.5 points): e500ii and cocoa powder (~−5.5), dairy (~−4.7), e503 and e503ii, vanillin, wheat flour, palm oil, e450i, and whey powder (~−3.5).
+
+The gaps are modest. The largest is about 11 percentage points, which means 11 more candies out of every 100 contain that ingredient. The happiest-tier gaps are about twice the size of the least-happy-tier gaps.
+
+This pattern suggests that the ingredient lists point to different kinds of products, not just different recipes.
+
+**Narrative:** The ingredient differences are modest (at most about 11 percentage points), and they point to different kinds of candy more than to different recipes. Candy sold in the happiest tier is more likely to list fruit, flavouring, water, glucose, syrup and starch, which are typical of gummies, jellies and fruit sweets. Candy in the least happy tier is more likely to list cocoa powder, dairy, whey, wheat flour, vanillin and the raising agents E500ii and E503, which are typical of chocolate, wafer and baked products. We did not check this against product categories, so it is a hypothesis.
+
+This fits our other results. In Q1, the happiest quartile had the highest average sugar (37.7 g vs. 34.3 g per 100 g), and glucose, syrup and monosaccharide, which are sugars. Baked and cocoa-based products are likely to have less sugar per 100 g, which would be consistent with the least happy tier's lower average. It also fits Q4: the NOVA analysis showed that 79-90% of candy is ultra-processed in every tier, so the different ingredient mixes do not produce different processing levels. Q4 also found larger differences between countries (Italy, Spain and France vs. the Netherlands and the US) than between happiness tiers, which supports reading the ingredient gaps as regional market differences and not as an effect of happiness. One difference in method: Q4 counted products, so France and the US dominated its top tier, while Q2 weights every country equally, so its results describe a typical country, not a typical product.
 
 ---
 
