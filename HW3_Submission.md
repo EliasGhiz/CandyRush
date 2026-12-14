@@ -65,12 +65,14 @@ Cell numbers count every cell (code and markdown) from the top of each notebook.
 | 12 | `03_eda_nova_by_happiness_tier_and_country` | 14 | Top 10 Selection: we just take the countries with the most candy products | We dont want to sort and collect the entire RDD |
 | 13 | `04_eda_ingredients_by_happiness_tier` | 4 | Project early: `parse_candy` keeps only (country, ingredients_tags) | Later shuffles carry 2 fields instead of 8 |
 | 14 | `04_eda_ingredients_by_happiness_tier` | 6 | Each product's tags become a `set()` so an ingredient counts once per product. Products with no English tags and countries with fewer than 30 products are dropped before the `flatMap`. Happiness, product counts and tiers are broadcast | Fewer (country, ingredient) pairs, and no joins or shuffles for the lookups |
-| 15 | `04_eda_ingredients_by_happiness_tier` | 7, 8 | `cache()` on `candy_tier` and `result`, and `reduceByKey` for all the counts | Timed in cell 10: `groupByKey` **[TODO] s** vs. `reduceByKey` **[TODO] s** (**[TODO]x faster**) |
+| 15 | `04_eda_ingredients_by_happiness_tier` | 7, 8 | `cache()` on `candy_tier` and `result`, and `reduceByKey` for all the counts | Timed in cell 10: `groupByKey` reduceByKey: 3.8s
+groupByKey : 4.4s |
 
 ## 5. Cluster Specification
 
-We ran every notebook on our team's dedicated (non serverless) cluster, **Candy_Rush Cluster 3**.
+We ran every notebook on our team's 2 clusters, **Candy_Rush Cluster 3** and **Candy_Rush Cluster 1**.
 
+## Cluster Specification: Candy_Rush Cluster 3
 | Setting | Value |
 |---|---|
 | Compute name | Candy_Rush Cluster 3 |
@@ -82,6 +84,19 @@ We ran every notebook on our team's dedicated (non serverless) cluster, **Candy_
 | Cluster libraries | `matplotlib`, `numpy` (from `requirements.txt`) |
 
 ---
+
+## Cluster Specification: Candy_Rush Cluster 1
+
+| Setting | Value |
+|---|---|
+| Compute name | Candy_Rush Cluster 1 |
+| Databricks Runtime | 18 LTS (Scala 2.13, Spark 4.1.0), Photon acceleration on |
+| Workers | 2–3 (autoscaling enabled, min 2 / max 3) |
+| Worker node type | c3-standard-4-lssd (16 GB memory, 4 cores) |
+| Total capacity | 32–48 GB memory, 8–12 cores (5–7 DBU/h) |
+| Auto-termination | After 10 minutes of inactivity |
+| Cluster libraries | `matplotlib`, `numpy` (from `requirements.txt`) |
+
 
 ## 6. EDA and Visualization Results
 
