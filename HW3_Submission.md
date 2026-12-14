@@ -52,7 +52,7 @@ Cell numbers count every cell (code and markdown) from the top of each notebook.
 | # | Notebook | Cell | What we changed | Why it helps / how much |
 |---|---|---|---|---|
 | 1 | `01_create_write_candy_happiness_rdds` | 3 | Project early: each line is parsed into just the 10 columns we need (out of 211), and broken lines are dropped | each step only has to bring 10 columns instead of 211, so much less compute is required |
-| 2 | `01_create_write_candy_happiness_rdds` | 4 | Filter early: non-candy products are removed before the `flatMap` that splits out countries | The split only runs on candy rows instead of the full file |
+| 2 | `01_create_write_candy_happiness_rdds` | 4 | Filter early: noncandy products are removed before the `flatMap` that splits out countries | The split only runs on candy rows instead of the full file |
 | 3 | `01_create_write_candy_happiness_rdds` | 4, 5 | `cache()` on `candy`, `candy_by_country` and `happiness_by_country` | We only have to read the 13gb file from GCS once |
 | 4 | `01_create_write_candy_happiness_rdds` | 5 | `reduceByKey` with (sum, count) pairs to average happiness per country | Values are combined inside each partition before the shuffle, which `groupByKey` doesn't do |
 | 5 | `01_create_write_candy_happiness_rdds` | 8 | `coalesce(1)` on the small happiness RDD before saving | Writes one output file without a full shuffle (`repartition` would shuffle) |
@@ -69,7 +69,7 @@ Cell numbers count every cell (code and markdown) from the top of each notebook.
 
 ## 5. Cluster Specification
 
-We ran every notebook on our team's dedicated (non-serverless) cluster, **Candy_Rush Cluster 3**.
+We ran every notebook on our team's dedicated (non serverless) cluster, **Candy_Rush Cluster 3**.
 
 | Setting | Value |
 |---|---|
@@ -114,7 +114,7 @@ The happiest quartile sells candy with about 3.4 g more sugar per 100 g than the
 - This shows **association, not cause**.
 - The data shows what is **sold, not what is eaten**.
 - Open Food Facts is crowd-sourced and skewed toward France, the US and Germany.
-- Countries with fewer than 30 candy products with sugar data were excluded. Some remaining countries are only just above that line, such as Cambodia (35) and Madagascar (37), so their averages are less reliable.
+- Countries with fewer than 30 candy pruducts with sugar data were excluded. Some remaining countries are only just above that line, such as Cambodia (35) and Madagascar (37), so their averages are less reliable.
 - Wealthier countries tend to be happier and may have more products listed, so national wealth or data coverage could explain part of the pattern.
 
 **Results on our cluster (cell 19):**
@@ -125,7 +125,7 @@ The happiest quartile sells candy with about 3.4 g more sugar per 100 g than the
 
 ### 6.2 Processing level (NOVA) by happiness tier and top countries (Q4)
 
-- **Analytics goal:** How does the processing level of candy (NOVA 1 = unprocessed up to 4 = ultra-processed) change across happiness tiers, and across the 10 countries with the most candy products?
+- **Analytics goal:** How does the processing level of candy (NOVA 1 = unprocessed up to 4 = very processed) change across happiness tiers, and across the 10 countries with the most candy products?
 - **Notebook:** `03_eda_nova_by_happiness_tier_and_country.ipynb`
 - **Method:** Split countries into 4 equal tiers by happiness score. Count (country, NOVA) pairs with `reduceByKey`, then roll them up to (tier, NOVA). This is the RDD version of `groupBy().pivot().count()`. The results are shown as 100% stacked bar charts.
 
@@ -162,7 +162,7 @@ NOVA share for the 10 countries with the most candy products (happiest first):
 
 The country chart shows more difference between countries than between tiers. Italy (68%), Spain (72%) and France (73%) have the lowest NOVA 4 shares and the most NOVA 2 (16-24%), while the Netherlands and the US are the highest at about 87%. This seems more likely to be a regional difference (Southern Europe vs. the rest of the world) than because of hapiness.The Netherlands and Italy are far apart on processing but both in the happiest tier. Like the other questions, this is based on what Open Food Facts lists, which is heavily weighted toward France and the US.
 
-### 6.3 Ingredients over- or under-represented by happiness tier (Q2)
+### 6.3 Ingredients over or underrepresented by happiness tier (Q2)
 
 - **Analytics goal:** Which ingredients are more or less common in candy sold in the happiest quartile of countries vs. the least happy quartile?
 - **Notebook:** `04_eda_ingredients_by_happiness_tier.ipynb`
@@ -174,19 +174,19 @@ The country chart shows more difference between countries than between tiers. It
 
 Aspects and inclusions that are most common in the least happy tier (about −3 to −5.5 points): e500ii and cocoa powder (~−5.5), dairy (~−4.7), e503 and e503ii, vanillin, wheat flour, palm oil, e450i, and whey powder (~−3.5).
 
-The gaps are modest. The largest is about 11 percentage points, which means 11 more candies out of every 100 contain that ingredient. The happiest-tier gaps are about twice the size of the least-happy-tier gaps.
+The gaps are modest. The largest is about 11 percentage points, which means 11 more candies out of every 100 contain that ingredient. The happiest-tier gaps are about twice the size of the least happy tier gaps.
 
 This pattern suggests that the ingredient lists point to different kinds of products, not just different recipes.
 
 **Narrative:** The ingredient differences are modest (at most about 11 percentage points), and they point to different kinds of candy more than to different recipes. Candy sold in the happiest tier is more likely to list fruit, flavouring, water, glucose, syrup and starch, which are typical of gummies, jellies and fruit sweets. Candy in the least happy tier is more likely to list cocoa powder, dairy, whey, wheat flour, vanillin and the raising agents E500ii and E503, which are typical of chocolate, wafer and baked products. We did not check this against product categories, so it is a hypothesis.
 
-This fits our other results. In Q1, the happiest quartile had the highest average sugar (37.7 g vs. 34.3 g per 100 g), and glucose, syrup and monosaccharide, which are sugars. Baked and cocoa-based products are likely to have less sugar per 100 g, which would be consistent with the least happy tier's lower average. It also fits Q4: the NOVA analysis showed that 79-90% of candy is ultra-processed in every tier, so the different ingredient mixes do not produce different processing levels. Q4 also found larger differences between countries (Italy, Spain and France vs. the Netherlands and the US) than between happiness tiers, which supports reading the ingredient gaps as regional market differences and not as an effect of happiness. One difference in method: Q4 counted products, so France and the US dominated its top tier, while Q2 weights every country equally, so its results describe a typical country, not a typical product.
+This fits our other results. In Q1, the happiest quartile had the highest average sugar (37.7 g vs. 34.3 g per 100 g), and glucose, syrup and monosaccharide, which are sugars. Baked and cocoa based products are likely to have less sugar per 100 g, which would be consistent with the least happy tier's lower average. It also fits Q4: the NOVA analysis showed that 79-90% of candy is very processed in every tier, so the different ingredient mixes do not produce different processing levels. Q4 also found larger differences between countries(Italy, Spain and France vs. the Netherlands and the US)than between happiness tiers, which supports reading the ingredient gaps as regional market differences and not as an effect of happiness. One difference in method: Q4 counted products, so France and the US dominated its top tier, while Q2 weights every country equally, so its results describe a typical country, not a typical product.
 
 ---
 
 ## Limitations
 
 - The data shows candy that's sold (listed) in a country, not what people actually eat.
-- Open Food Facts is crowd-sourced and skewed toward France, the US and Germany. We required at least 30 products per country to cut down on noise from countries with very little data.
+- Open Food Facts is crowd sourced and skewed toward France, the US and Germany. We required at least 30 products per country to cut down on noise from countries with very little data.
 - 9 of the 167 happiness countries had no matching candy data and were dropped (for example Eswatini, Lesotho, Malawi and South Sudan).
 - All of these findings are associations, not causal claims.
