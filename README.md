@@ -104,7 +104,7 @@ pip install -r requirements.txt
 ```
 Then run each notebook from top to bottom in Databricks
 1. 01_create_write_candy_happiness_rdds.ipynb
-2. 03_eda_nova_by_happiness_tier_and_country.ipynb
-3. 02_eda_sugar_vs_happiness.ipynb
+2. 02_eda_sugar_vs_happiness.ipynb
+3. 03_eda_nova_by_happiness_tier_and_country.ipynb
 4. 04_eda_ingredients_by_happiness_tier.ipynb
 
