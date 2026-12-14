@@ -12,7 +12,7 @@ https://github.com/EliasGhiz/CandyRush (graded branch: `main`)
 
 ## 2. Databricks Git Folder
 
-https://8259553471058238.8.gcp.databricks.com/browse/folders/2127734914094691?o=8259553471058238
+https://8259553471058238.8.gcp.databricks.com/browse/folders/1234412146050551?o=8259553471058238
 
 ## 3. GCS Locations
 
@@ -47,21 +47,21 @@ Everything is done with RDDs, and each EDA notebook loads the preprocessed RDDs 
 
 ## 4. Efficiency Improvements
 
-Cell numbers count every cell (code and markdown) from the top of each notebook. Every change has a markdown cell next to it explaining it, and each notebook ends with an Efficiency summary cell.
+Cell numbers count every cell (code and markdown) from the top of each notebook. Every change has a markdown cell next to it explaining it. Notebooks 01, 03 and 04 also end with an Efficiency summary cell, and notebook 02 has its timing results in cell 19.
 
 | # | Notebook | Cell | What we changed | Why it helps / how much |
 |---|---|---|---|---|
-| 1 | `01_create_write_candy_happiness_rdds` | 3 | Project early: each line is parsed into just the 10 columns we need (out of 211), and broken lines are dropped | Every step after this carries 10 fields instead of 211, so much less memory and serialization per row |
-| 2 | `01_create_write_candy_happiness_rdds` | 4 | Filter early: non-candy products are removed before the `flatMap` that splits out countries | The split only runs on candy rows instead of the full 4.9M-product file |
-| 3 | `01_create_write_candy_happiness_rdds` | 4, 5 | `cache()` on `candy`, `candy_by_country` and `happiness_by_country` | They're reused by the count, the match check and the save, so the 13 GB file is only read from GCS once |
+| 1 | `01_create_write_candy_happiness_rdds` | 3 | Project early: each line is parsed into just the 10 columns we need (out of 211), and broken lines are dropped | each step only has to bring 10 columns instead of 211, so much less compute is required |
+| 2 | `01_create_write_candy_happiness_rdds` | 4 | Filter early: non-candy products are removed before the `flatMap` that splits out countries | The split only runs on candy rows instead of the full file |
+| 3 | `01_create_write_candy_happiness_rdds` | 4, 5 | `cache()` on `candy`, `candy_by_country` and `happiness_by_country` | We only have to read the 13gb file from GCS once |
 | 4 | `01_create_write_candy_happiness_rdds` | 5 | `reduceByKey` with (sum, count) pairs to average happiness per country | Values are combined inside each partition before the shuffle, which `groupByKey` doesn't do |
 | 5 | `01_create_write_candy_happiness_rdds` | 8 | `coalesce(1)` on the small happiness RDD before saving | Writes one output file without a full shuffle (`repartition` would shuffle) |
 | 6 | `02_eda_sugar_vs_happiness` | 4, 5 | Filter and project early: `parse_sugar` keeps only (country, sugar) and drops missing or impossible values (below 0 or above 100 g) | 45,181 of 357,044 rows (12.7%) are gone before any shuffle, and the rest shuffle 2 fields instead of 8 |
-| 7 | `02_eda_sugar_vs_happiness` | 7, 8 | Broadcast variable for the happiness lookup (about 167 countries) instead of `rdd.join()` | The candy RDD never gets shuffled. Timed in cell 21: `join()` 1.81 s vs. broadcast 1.07 s, **1.7x faster** |
-| 8 | `02_eda_sugar_vs_happiness` | 9, 10 | `aggregateByKey` with a running (sum, count) instead of `groupByKey` | Each partition sends one pair per country instead of every value. Timed in cell 21: `groupByKey` 1.66 s vs. `aggregateByKey` 1.05 s, **1.6x faster** |
-| 9 | `02_eda_sugar_vs_happiness` | 4, 10 | `cache()` on `sugar_by_product` and `country_sugar` | Used for the counts, correlation, tiers and charts, so they're only computed once. Cell 21 calls `unpersist()` first so the timings are fair |
+| 7 | `02_eda_sugar_vs_happiness` | 7, 8 | Broadcast variable for the happiness lookup (about 167 countries) instead of `rdd.join()` | The candy RDD never gets shuffled. Timed in cell 20: `join()` 1.81 s vs. broadcast 1.07 s, **1.7x faster** |
+| 8 | `02_eda_sugar_vs_happiness` | 9, 10 | `aggregateByKey` with a running (sum, count) instead of `groupByKey` | Each partition sends one pair per country instead of every value. Timed in cell 20: `groupByKey` 1.66 s vs. `aggregateByKey` 1.05 s, **1.6x faster** |
+| 9 | `02_eda_sugar_vs_happiness` | 4, 10 | `cache()` on `sugar_by_product` and `country_sugar` | Used for the counts, correlation, tiers and charts, so they're only computed once. Cell 20 calls `unpersist()` first so the timings are fair |
 | 10 | `03_eda_nova_by_happiness_tier_and_country` | 5, 6 | Early Filtering: To lower the amount of data being processed we filtered just for relivant data. Early Projection: The only two kept columns were country and nova_group. Broadcast Variables: To send the happiness tier to each worker we used the .broadcast() | Projection optimizes memory usage and data movement. With the broadcast we dont have to using a distributed join and shuffling the candy dataset |
-| 11 | `03_eda_nova_by_happiness_tier_and_country` | 7-10 | Reducing Shuffling: We used reduceByKey() instead of groupByKey() since reduceByKey is more efficient. Both pivots reuse the same counts, so we cache them | `reduceByKey` adds up the counts inside each partition before the shuffle, and the cache means we read from GCS only once. Timed in cell 10: `groupByKey` **[TODO] s** vs. `reduceByKey` **[TODO] s** (**[TODO]x faster**) |
+| 11 | `03_eda_nova_by_happiness_tier_and_country` | 7-10 | Reducing Shuffling: We used reduceByKey() instead of groupByKey() since reduceByKey is more efficient. Both pivots reuse the same counts, so we cache them | `reduceByKey` adds up the counts inside each partition before the shuffle, and the cache means we read from GCS only once.  `groupByKey`1.32s vs. `reduceByKey` 0.82s (**1.6x faster**) |
 | 12 | `03_eda_nova_by_happiness_tier_and_country` | 14 | Top 10 Selection: we just take the countries with the most candy products | We dont want to sort and collect the entire RDD |
 | 13 | `04_eda_ingredients_by_happiness_tier` | 4 | Project early: `parse_candy` keeps only (country, ingredients_tags) | Later shuffles carry 2 fields instead of 8 |
 | 14 | `04_eda_ingredients_by_happiness_tier` | 6 | Each product's tags become a `set()` so an ingredient counts once per product. Products with no English tags and countries with fewer than 30 products are dropped before the `flatMap`. Happiness, product counts and tiers are broadcast | Fewer (country, ingredient) pairs, and no joins or shuffles for the lookups |
@@ -91,7 +91,7 @@ We ran every notebook on our team's dedicated (non-serverless) cluster, **Candy_
 - **Notebook:** `02_eda_sugar_vs_happiness.ipynb`
 - **Method:** Drop products without a valid sugar value, look up each country's happiness with a broadcast variable, average sugar per country with `aggregateByKey` (countries with at least 30 products), get the Pearson and Spearman correlations with `pyspark.mllib.stat.Statistics.corr`, compare happiness quartiles, and plot a scatter plot and a bar chart.
 
-**Screenshots:** [TODO]
+**Screenshots:** [TODO: insert the "Do happier countries sell sweeter candy?" scatter plot (cell 17) and the "Average candy sugar by happiness quartile" bar chart (cell 18)]
 
 **Data coverage:** Of 357,044 candy rows, 311,863 (87.3%) had a valid sugar value; 45,181 (12.7%) were dropped for missing or invalid sugar. After keeping only countries with at least 30 candy products and a happiness score, **98 countries** remained.
 
@@ -108,16 +108,16 @@ We ran every notebook on our team's dedicated (non-serverless) cluster, **Candy_
 
 The happiest quartile sells candy with about 3.4 g more sugar per 100 g than the least happy quartile, but the pattern isn't steady: Tier 3 has the *lowest* average. That matches the weak correlation. Most of the difference comes from the top quartile, not from a gradual rise.
 
-**Interpretation:** There is a **weak positive relationship**: happier countries tend to sell slightly sweeter candy. The effect is small. Happiness explains only about 3% of the variation in average candy sugar (r² ≈ 0.03), and the relationship is not statistically significant at the 5% level. Pearson and Spearman agree closely, so a few outlier countries are not driving the result. The spread within each group is wide: among the happiest countries, sugar ranges from 33.6 g (Iceland) to 41.1 g (Israel), and among the least happy, from 27.7 g (Lebanon) to 43.9 g (Madagascar).
+**Interpretation:** There is a **weak positive relationship**: happier countries tend to sell slightly sweeter candy. The effect is small. Pearson and Spearman agree closely, so a few outlier countries are not driving the result. The spread within each group is wide: among the happiest countries, sugar ranges from 33.6 g (Iceland) to 41.1 g (Israel), and among the least happy, from 27.7 g (Lebanon) to 43.9 g (Madagascar).
 
 **Limitations:**
 - This shows **association, not cause**.
 - The data shows what is **sold, not what is eaten**.
 - Open Food Facts is crowd-sourced and skewed toward France, the US and Germany.
 - Countries with fewer than 30 candy products with sugar data were excluded. Some remaining countries are only just above that line, such as Cambodia (35) and Madagascar (37), so their averages are less reliable.
-- Wealthier countries are both happier and better covered in Open Food Facts, so national wealth or data coverage may explain part of the pattern.
+- Wealthier countries tend to be happier and may have more products listed, so national wealth or data coverage could explain part of the pattern.
 
-**Results on our cluster:**
+**Results on our cluster (cell 19):**
 | Comparison | Slower | Faster | Speed-up |
 |---|---|---|---|
 | groupByKey vs aggregateByKey | 1.66 s | 1.05 s | 1.6× |
@@ -129,11 +129,38 @@ The happiest quartile sells candy with about 3.4 g more sugar per 100 g than the
 - **Notebook:** `03_eda_nova_by_happiness_tier_and_country.ipynb`
 - **Method:** Split countries into 4 equal tiers by happiness score. Count (country, NOVA) pairs with `reduceByKey`, then roll them up to (tier, NOVA). This is the RDD version of `groupBy().pivot().count()`. The results are shown as 100% stacked bar charts.
 
-**Screenshots:** [TODO]
+**Screenshots:**
+ ![alt text](image.png) ![alt text](image-1.png)
 
-**Results:** [TODO]
+**Results:**
 
-**Narrative:** [TODO]
+NOVA share by happiness tier (product counts, so countries with more products weigh more):
+
+| Tier | Products | NOVA 1 | NOVA 2 | NOVA 3 | NOVA 4 |
+|---|---|---|---|---|---|
+| Tier 1 (least happy) | 1,746 | 0.2% | 11.5% | 7.3% | 81.0% |
+| Tier 2 | 6,226 | 0.2% | 6.2% | 6.2% | 87.4% |
+| Tier 3 | 11,356 | 0.3% | 3.7% | 6.4% | 89.6% |
+| Tier 4 (most happy) | 209,877 | 0.2% | 11.8% | 8.7% | 79.3% |
+
+NOVA share for the 10 countries with the most candy products (happiest first):
+
+| Country | Products | NOVA 1 | NOVA 2 | NOVA 3 | NOVA 4 |
+|---|---|---|---|---|---|
+| Netherlands | 4,033 | 0.5% | 4.2% | 8.4% | 86.9% |
+| Switzerland | 6,170 | 0.2% | 10.7% | 9.9% | 79.2% |
+| Canada | 3,715 | 0.0% | 18.0% | 6.2% | 75.8% |
+| United States | 56,106 | 0.1% | 5.6% | 7.4% | 86.8% |
+| Belgium | 5,183 | 0.4% | 11.0% | 7.9% | 80.7% |
+| Germany | 19,209 | 0.3% | 8.9% | 10.1% | 80.7% |
+| United Kingdom | 8,417 | 0.1% | 6.7% | 9.1% | 84.0% |
+| France | 71,583 | 0.3% | 16.3% | 10.1% | 73.3% |
+| Spain | 11,089 | 0.3% | 21.9% | 6.3% | 71.5% |
+| Italy | 8,403 | 0.5% | 24.2% | 6.9% | 68.4% |
+
+**Narrative:** Most candy is ultra-processed no matter how happy the country is. NOVA 4 makes up 79-90% of products in every tier, and NOVA 1 is almost zero everywhere. There's no steady trend with happiness: the NOVA 4 share goes up from Tier 1 (81%) to Tier 3 (90%), then drops back down in Tier 4 (79%), which is the lowest of all four. The tiers are also very uneven in size. Tier 4 has about 92% of all the products, and France and the US alone make up about 61% of it, so Tier 4 mostly reflects those two countries.
+
+The country chart shows more difference between countries than between tiers. Italy (68%), Spain (72%) and France (73%) have the lowest NOVA 4 shares and the most NOVA 2 (16-24%), while the Netherlands and the US are the highest at about 87%. This seems more likely to be a regional difference (Southern Europe vs. the rest of the world) than because of hapiness.The Netherlands and Italy are far apart on processing but both in the happiest tier. Like the other questions, this is based on what Open Food Facts lists, which is heavily weighted toward France and the US.
 
 ### 6.3 Ingredients over- or under-represented by happiness tier (Q2)
 
