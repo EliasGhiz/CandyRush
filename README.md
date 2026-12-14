@@ -68,19 +68,25 @@ Our group is investigating whether candy sold in a country (with parameters like
 ```text
 ├── README.md
 ├── requirements.txt
+├── image.png
+├── image-1.png
+├── image-2.png
+├── image-3.png
+├── image_04.png
+├── HW3_Submission.md
 ├── data/
 │   ├── open_food_facts.csv
 │   └── world_happiness.xlsx
 └── notebooks/
 │   └── 01_create_write_candy_happiness_rdds.ipynb
-│   └── 02_eda_nova_by_happiness_tier_and_country.ipynb
+│   └── 03_eda_nova_by_happiness_tier_and_country.ipynb
 │   └── 02_eda_sugar_vs_happiness.ipynb
 │   └── 04_eda_ingredients_by_happiness_tier.ipynb
 ```
 
 01_create_write_candy_happiness_rdds.ipynb file creates two RDDs containing candy products and average happiness scores by country and saves them to the google cloud. The RDDs are made by filtering out candy products, and country names between the two datasets Open Food Facts and World Happiness Report.
 
-02_eda_nova_by_happiness_tier_and_country.ipynb in this notebook we are comparing a countries happiness score to the NOVA processing level. We take the top 10 countries with the most candy products and visualizes the distribution of processing levels across happiness tiers.
+03_eda_nova_by_happiness_tier_and_country.ipynb in this notebook we are comparing a countries happiness score to the NOVA processing level. We take the top 10 countries with the most candy products and visualizes the distribution of processing levels across happiness tiers.
 
 02_eda_sugar_vs_happiness.ipynb in this notebook compares if happier countries sell candy with higher or lower average sugar content. We use Pearson and Spearman correlations to measure the relationship with happiness.
 
@@ -98,7 +104,7 @@ pip install -r requirements.txt
 ```
 Then run each notebook from top to bottom in Databricks
 1. 01_create_write_candy_happiness_rdds.ipynb
-2. 02_eda_nova_by_happiness_tier_and_country.ipynb
+2. 03_eda_nova_by_happiness_tier_and_country.ipynb
 3. 02_eda_sugar_vs_happiness.ipynb
 4. 04_eda_ingredients_by_happiness_tier.ipynb
 
